@@ -1,0 +1,51 @@
+body {
+  background-color: #f7f7fa;
+}
+
+.table tbody tr td .bi {
+  cursor: pointer;
+}
+
+/* Tabla dentro de modal */
+#tablaPedidosTemp tbody tr td {
+  vertical-align: middle;
+}
+
+.toast-success {
+  --bs-toast-bg: #d1e7dd;
+  --bs-toast-color: #0f5132;
+  --bs-toast-border-color: #badbcc;
+}
+
+.toast-error {
+  --bs-toast-bg: #f8d7da;
+  --bs-toast-color: #842029;
+  --bs-toast-border-color: #f5c2c7;
+}
+
+/* Loader global */
+.app-loader {
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  z-index: 2000; /* sobre modales */
+}
+
+/* Scroll solo en el detalle del pedido dentro del modal grande */
+.detalle-scroll {
+  /* altura máxima relativa a la ventana para mantener cabecera estática */
+  max-height: 45vh; /* puedes ajustar a 50vh/60vh si deseas ver más filas */
+  overflow-y: auto; /* scroll vertical solo aquí */
+}
+
+/* Cabecera sticky del detalle dentro del contenedor con scroll */
+.detalle-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2; /* por encima de las filas */
+  background-color: #f8f9fa; /* coincide con .table-light */
+}

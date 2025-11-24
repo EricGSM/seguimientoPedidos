@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Seguimiento de Pedidos</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="./assets/css/styles.css" />
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg bg-body-tertiary border-bottom">
+      <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+          <i class="bi bi-card-checklist"></i>
+          <span>Seguimiento de Pedidos</span>
+        </a>
+      </div>
+    </nav>
+
+    <main class="container py-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0">Pendientes</h1>
+        <button id="btnNuevoPendiente" class="btn btn-primary">
+          <i class="bi bi-plus-lg me-1"></i> Nuevo pendiente
+        </button>
+      </div>
+
+      <!-- Filtros -->
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label for="filtroTarea" class="form-label">Filtrar por Tarea</label>
+              <input type="text" class="form-control" id="filtroTarea" placeholder="Buscar tarea...">
+            </div>
+            <div class="col-md-4">
+              <label for="filtroSucursal" class="form-label">Filtrar por Sucursal</label>
+              <select class="form-select" id="filtroSucursal">
+                <option value="">Todas las sucursales</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label for="filtroEstado" class="form-label">Filtrar por Estado</label>
+              <select class="form-select" id="filtroEstado">
+                <option value="">Todos los estados</option>
+                <option value="PE">Pendiente</option>
+                <option value="PR">En Proceso</option>
+                <option value="AT">Atendido</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="tablaPendientes">
+              <thead class="table-light">
+                <tr>
+                  <th style="width: 100px">ID</th>
+                  <th>Tarea</th>
+                  <th>Fecha</th>
+                  <th>Sucursal</th>
+                  <th>Prioridad</th>
+                  <th>Estado</th>
+                  <th>Días</th>
+                  <th>Pedidos</th>
+                  <th style="width: 180px" class="text-end">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Filas dinámicas -->
+              </tbody>
+            </table>
+          </div>
+          <!-- Paginación -->
+          <div class="card-footer">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <span id="infoPaginacion" class="text-muted">Mostrando 0 de 0 registros</span>
+              </div>
+              <nav>
+                <ul class="pagination mb-0" id="paginacion">
+                  <!-- Botones de paginación dinámicos -->
+                </ul>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Modal Pedidos por Tarea -->
+    <div class="modal fade" id="modalPedidosTarea" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="modalPedidosTareaTitulo">Pedidos de la tarea</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <!-- Listado superior de pedidos relacionados -->
+            <div class="table-responsive mb-3">
+              <table class="table table-sm table-hover align-middle" id="tablaPedidosTarea">
+                <thead class="table-light">
+                  <tr>
+                    <th>Empresa</th>
+                    <th>Tipo</th>
+                    <th>Serie</th>
+                    <th>Número</th>
+                  </tr>
+                </thead>
+                <tbody><!-- filas dinámicas --></tbody>
+              </table>
+            </div>
+
+            <hr />
+
+            <!-- Cabecera del pedido seleccionado -->
+            <div class="row g-3" id="cabeceraPedido">
+              <div class="col-12"><h6 class="mb-0">Cabecera</h6></div>
+              <div class="col-12 col-md-6">
+                <div><strong>Serie:</strong> <span id="cabSerie">-</span></div>
+                <div><strong>Número:</strong> <span id="cabNumero">-</span></div>
+                <div><strong>Glosa:</strong> <span id="cabGlosa">-</span></div>
+              </div>
+              <div class="col-12 col-md-6">
+                <div><strong>Fecha:</strong> <span id="cabFecha">-</span></div>
+                <div><strong>Estado:</strong> <span id="cabEstado">-</span></div>
+                <div><strong>Área:</strong> <span id="cabArea">-</span></div>
+              </div>
+            </div>
+
+            <!-- Detalle del pedido seleccionado -->
+            <div class="table-responsive mt-3 detalle-scroll">
+              <table class="table table-sm" id="tablaDetallePedido">
+                <thead class="table-light">
+                  <tr>
+                    <th>ITEM</th>
+                    <th>IDPRODUCTO</th>
+                    <th>DESCRIPCION</th>
+                    <th>CANTIDAD</th>
+                    <th>IDMEDIDA</th>
+                    <th>DESTATUS</th>
+                    <th>COTIZACION</th>
+                    <th>ITEMCOTIZA</th>
+                    <th>CANTIDADCOTIZA</th>
+                    <th>FECHACOTIZA</th>
+                    <th>ORDENCOMPRA</th>
+                    <th>IDESTADO</th>
+                    <th>ITEMCOMPRA</th>
+                    <th>CANTIDADCOMPRA</th>
+                    <th>FECHACOMPRA</th>
+                    <th>GUIARECEPCION</th>
+                    <th>ITEMRECEPCION</th>
+                    <th>CANTIDADRECEPCION</th>
+                    <th>FECHARECEPCION</th>
+                  </tr>
+                </thead>
+                <tbody><!-- filas dinámicas --></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Crear/Editar Pendiente -->
+    <div class="modal fade" id="modalPendiente" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="modalPendienteTitulo">Nuevo pendiente</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <form id="formPendiente" class="row g-3">
+              <input type="hidden" id="pendienteId" />
+
+              <div class="col-12">
+                <label for="descripcion" class="form-label">Pendiente</label>
+                <input type="text" class="form-control" id="descripcion" placeholder="Descripción del pendiente" required />
+              </div>
+
+              <div class="col-6">
+                <label for="fecha" class="form-label">Fecha</label>
+                <input type="date" class="form-control" id="fecha" required />
+              </div>
+
+              <div class="col-6">
+                <label for="sucursal" class="form-label">Sucursal</label>
+                <select id="sucursal" class="form-select" required>
+                  <option value="" selected disabled>Selecciona una sucursal</option>
+                </select>
+              </div>
+
+              <div class="col-6">
+                <label for="prioridad" class="form-label">Prioridad</label>
+                <select id="prioridad" class="form-select" required>
+                  <option value="" selected disabled>Selecciona prioridad</option>
+                  <option value="1">Bajo</option>
+                  <option value="2">Medio</option>
+                  <option value="3">Alto</option>
+                </select>
+              </div>
+
+              <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center">
+                  <label class="form-label mb-0">Pedidos relacionados</label>
+                  <button id="btnAgregarPedido" type="button" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-plus-circle me-1"></i> Agregar pedido
+                  </button>
+                </div>
+                <div class="table-responsive mt-2">
+                  <table class="table table-sm" id="tablaPedidosTemp">
+                    <thead>
+                      <tr>
+                        <th>Empresa</th>
+                        <th>Tipo</th>
+                        <th>Serie</th>
+                        <th>Número de pedido</th>
+                        <th style="width: 40px"></th>
+                      </tr>
+                    </thead>
+                    <tbody><!-- filas dinámicas --></tbody>
+                  </table>
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="button" id="btnGuardarPendiente" class="btn btn-primary">
+              <i class="bi bi-save me-1"></i> Guardar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Agregar Pedido -->
+    <div class="modal fade" id="modalPedido" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Agregar pedido</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <form id="formPedido" class="row g-3">
+              <div class="col-12">
+                <label for="empresa" class="form-label">Empresa</label>
+                <select id="empresa" class="form-select" required>
+                  <option value="" selected disabled>Selecciona empresa</option>
+                </select>
+              </div>
+
+              <div class="col-12">
+                <label for="tipoPedido" class="form-label">Tipo</label>
+                <select id="tipoPedido" class="form-select" required>
+                  <option value="" selected disabled>Selecciona tipo</option>
+                  <option value="c">Compra</option>
+                  <option value="s">Servicio</option>
+                </select>
+              </div>
+
+              <div class="col-12">
+                <label for="seriePedido" class="form-label">Serie</label>
+                <input type="text" id="seriePedido" class="form-control" value="0001" maxlength="4" placeholder="0001" />
+              </div>
+
+              <div class="col-12">
+                <label for="numeroPedido" class="form-label">Número de pedido</label>
+                <input type="text" id="numeroPedido" class="form-control" placeholder="Ej. 45001234" required />
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="button" id="btnGuardarPedido" class="btn btn-primary">
+              <i class="bi bi-plus-circle me-1"></i> Agregar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toasts container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+    <!-- Loader Global -->
+    <div id="appLoader" class="app-loader d-none">
+      <div class="spinner-border text-primary" role="status" aria-label="Cargando..."></div>
+      <div class="mt-2 text-primary fw-semibold">Procesando...</div>
+    </div>
+
+    <!-- App scripts -->
+    <script src="./assets/js/api.js"></script>
+    <script src="./assets/js/ui.js"></script>
+    <script src="./assets/js/app.js"></script>
+  </body>
+</html>
